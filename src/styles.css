@@ -49,19 +49,19 @@ p {
 
 .scale-stage {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1920px;
-  height: 1080px;
-  transform: translate(-50%, -50%) scale(var(--ui-scale));
-  transform-origin: center center;
+  top: 0;
+  left: 0;
+  width: var(--stage-width, 1920px);
+  height: var(--stage-height, 1080px);
+  transform: scale(var(--ui-scale));
+  transform-origin: 0 0;
 }
 
 .app-shell {
   display: grid;
   grid-template-columns: 380px 1fr;
-  width: 1920px;
-  height: 1080px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -262,9 +262,10 @@ input:focus {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: 14px 24px;
 }
 
 .eyebrow {
@@ -275,6 +276,8 @@ input:focus {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
   align-items: center;
 }
@@ -422,7 +425,7 @@ button:disabled {
 .queue-header,
 .queue-row {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) 180px minmax(320px, 1.45fr) 92px;
+  grid-template-columns: minmax(180px, 1fr) minmax(120px, 180px) minmax(200px, 1.45fr) 92px;
   gap: 16px;
   align-items: start;
   padding: 13px 16px;

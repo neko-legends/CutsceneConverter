@@ -37,9 +37,9 @@ On Linux, install `ffmpeg` (which includes `ffprobe`) with your package manager.
 
 ## Windows Builds
 
-- Portable executable: `dist-portable\CutsceneConverter-v26.11.9-windows-x64\Cutscene Converter.exe`
-- Portable zip: `dist-portable\CutsceneConverter-v26.11.9-windows-x64.zip`
-- NSIS installer: `src-tauri\target\release\bundle\nsis\Cutscene Converter_26.11.9_x64-setup.exe`
+- Portable executable: `dist-portable\CutsceneConverter-v26.12.3-windows-x64\Cutscene Converter.exe`
+- Portable zip: `dist-portable\CutsceneConverter-v26.12.3-windows-x64.zip`
+- NSIS installer: `src-tauri\target\release\bundle\nsis\Cutscene Converter_26.12.3_x64-setup.exe`
 
 ## Linux / Omarchy
 

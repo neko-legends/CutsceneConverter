@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
-import { getCurrentWindow, PhysicalSize } from "@tauri-apps/api/window";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   CheckCircle2,
   Download,
@@ -112,7 +112,7 @@ type ResolvePathsOptions = {
   restoreSaved?: boolean;
 };
 
-const APP_VERSION = "v26.11.9";
+const APP_VERSION = "v26.12.3";
 const AGENT_STORAGE_KEY = "cutsceneConverter.agentControlEnabled.v1";
 const AGENT_PORT_STORAGE_KEY = "cutsceneConverter.agentApiPort.v1";
 const DEFAULT_AGENT_API_PORT = 17337;
@@ -580,9 +580,19 @@ export default function App() {
   };
 
   useEffect(() => {
+    // Fill the whole window at any size or aspect ratio (tiling window managers
+    // such as Hyprland choose the size). Scale by area so a 16:9 window looks
+    // exactly as designed, and never lay out smaller than 1280x720 so nothing
+    // gets cramped; the stage takes the window's own shape, so no letterboxing.
     const updateScale = () => {
-      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-      document.documentElement.style.setProperty("--ui-scale", String(scale));
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      const scale = Math.min(Math.sqrt((width * height) / (1920 * 1080)), width / 1280, height / 720);
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--ui-scale", String(scale));
+      rootStyle.setProperty("--stage-width", `${width / scale}px`);
+      rootStyle.setProperty("--stage-height", `${height / scale}px`);
+      document.documentElement.dataset.stageShape = height > width * 1.1 ? "tall" : "wide";
     };
     updateScale();
     window.addEventListener("resize", updateScale);
@@ -782,44 +792,10 @@ export default function App() {
       }
     });
 
-    let resizeTimer: number | undefined;
-    let adjusting = false;
-    const enforceAspectRatio = async () => {
-      const windowHandle = getCurrentWindow();
-      const size = await windowHandle.outerSize();
-      let width = Math.max(640, size.width);
-      let height = Math.max(360, size.height);
-      const heightFromWidth = Math.round((width * 9) / 16);
-      const widthFromHeight = Math.round((height * 16) / 9);
-      if (Math.abs(heightFromWidth - height) <= Math.abs(widthFromHeight - width)) {
-        height = heightFromWidth;
-      } else {
-        width = widthFromHeight;
-      }
-      if (Math.abs(width - size.width) > 1 || Math.abs(height - size.height) > 1) {
-        adjusting = true;
-        try {
-          await windowHandle.setSize(new PhysicalSize(width, height));
-        } finally {
-          window.setTimeout(() => {
-            adjusting = false;
-          }, 250);
-        }
-      }
-    };
-    const resizePromise = getCurrentWindow().onResized(() => {
-      if (adjusting) return;
-      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        void enforceAspectRatio();
-      }, 850);
-    });
 
     return () => {
-      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
       void eventPromise.then((unlisten) => unlisten());
       void dragPromise.then((unlisten) => unlisten());
-      void resizePromise.then((unlisten) => unlisten());
     };
   }, [pushLog, refreshRuntime, resolvePaths]);
 
